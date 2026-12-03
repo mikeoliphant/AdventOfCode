@@ -69,11 +69,59 @@ namespace AdventOfCode._2025
             return false;
         }
 
+        int GetMaxPresses(List<int> button, List<int> joltage)
+        {
+            return button.Select(b => joltage[b]).Min();
+        }
+
+        List<int> SubtractPresses(List<int> button, int numPresses, List<int> joltage)
+        {
+            var newJoltage = new List<int>(joltage);
+
+            foreach (int b in button)
+            {
+                newJoltage[b] -= numPresses;
+            }
+
+            return newJoltage;
+        }
+
+        int GetJoltageReduction(List<int> button, int numPresses)
+        {
+            return button.Count * numPresses;
+        }
+
+        int GetMinPresses(List<List<int>> buttons, List<int> joltage)
+        {
+            if (buttons.Count == 0)
+            {
+                return joltage.Where(j => j != 0).Any() ? int.MaxValue : 0;
+            }
+
+            var sorted = buttons.OrderByDescending(b => GetJoltageReduction(b, GetMaxPresses(b, joltage))).ToList();
+
+            var first = sorted[0];
+
+            int maxPresses = GetMaxPresses(first, joltage);
+
+            for (int numPresses = maxPresses; numPresses >= 0; numPresses--)
+            {
+                int presses = GetMinPresses(sorted.Skip(1).ToList(), SubtractPresses(first, numPresses, joltage));
+
+                if (presses != int.MaxValue)
+                {
+                    return (presses + numPresses);
+                }
+            }
+
+            return int.MaxValue;
+        }
+
         public override long Compute2()
         {
             long tot = 0;
 
-            foreach (string line in File.ReadLines(DataFileTest))
+            foreach (string line in File.ReadLines(DataFile))
             {
                 var match = Regex.Match(line, @"\[(.*)\](.*)\{(.*)\}");
 
@@ -81,19 +129,13 @@ namespace AdventOfCode._2025
 
                 var buttons = buttonMatch.Select(m => m.Groups[1].Value.ToInts(',').ToList()).ToList();
 
-                var joltage = match.Groups[3].Value.ToInts(',').ToArray();
+                var joltage = match.Groups[3].Value.ToInts(',').ToList();
 
-                var start = new EquatableArray<int>(new int[joltage.Length]);
-                var end = new EquatableArray<int>(joltage);
+                int minPresses = GetMinPresses(buttons, joltage);
 
-                var search = new DijkstraSearch<EquatableArray<int>>(delegate (EquatableArray<int> state)
-                {
-                    return buttons.Select(b => GetJoltage(state, b)).Where(j => !IsOver(j, end));
-                });
+                Console.WriteLine(minPresses);
 
-                var result = search.GetShortestPath(start, end);
-
-                tot += (long)result.Cost;
+                tot += minPresses;
             }
 
             return tot;
