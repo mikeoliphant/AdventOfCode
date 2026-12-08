@@ -14,7 +14,7 @@ namespace AdventOfCode
     {
         static void Main(string[] args)
         {
-            long result = new AdventOfCode._2026.Day5().Compute();
+            long result = new AdventOfCode._2026.Day6().Compute2();
 
             Console.WriteLine("Result is: " + result);
 

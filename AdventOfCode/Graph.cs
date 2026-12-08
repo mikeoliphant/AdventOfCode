@@ -1,9 +1,10 @@
-﻿using Microsoft.VisualBasic.Devices;
-using System.Drawing;
+﻿using System.Drawing;
+using Microsoft.VisualBasic.Devices;
+using OpenTK.Input;
 
 namespace AdventOfCode
 {
-    public class Graph<T> where T : IComparable<T>
+    public class Graph<T> where T : IComparable<T>, IEquatable<T>
     {
         Dictionary<T, HashSet<T>> connections = new();
 
@@ -38,6 +39,18 @@ namespace AdventOfCode
             }
 
             return connections[a];
+        }
+
+        public List<T> GetShortestPath(T startNode, T endNode)
+        {
+            var search = new DijkstraSearch<T>(delegate (T node)
+            {
+                return GetConnectionsFrom(node);
+            });
+
+            var path = search.GetShortestPath(startNode, endNode).Path;
+
+            return path;
         }
 
         int CompareLists(List<T> a, List<T> b)

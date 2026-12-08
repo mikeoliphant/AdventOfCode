@@ -90,7 +90,7 @@
         {
             if (endCheck(start))
             {
-                path = new List<T>();
+                path = new List<T> { start };
                 cost = 0;
 
                 return true;
@@ -99,6 +99,8 @@
             pred.Clear();
             searchQueue.Clear();
 
+            pred[start] = start; 
+            
             path = null;
             cost = float.MaxValue;
 
@@ -126,7 +128,7 @@
                         while (pred.ContainsKey(val))
                         {
                             path.Insert(0, val);
-
+                            
                             if (val.Equals(start))
                                 break;
 
